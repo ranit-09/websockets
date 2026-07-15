@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSocket Redis Chat</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      width: 500px;
+      margin: 40px auto;
+    }
+
+    ul {
+      border: 1px solid #ccc;
+      min-height: 250px;
+      padding: 10px;
+      list-style: none;
+    }
+
+    li {
+      background: #f3f3f3;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+    }
+
+    input {
+      width: 75%;
+      padding: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>WebSocket Redis Chat</h1>
+
+  <ul id="message-container"></ul>
+
+  <input id="message-input" type="text" placeholder="Enter your message" />
+
+  <button id="send-button">Send</button>
+
+  <script>
+    const messageContainer = document.getElementById("message-container");
+    const messageInput = document.getElementById("message-input");
+    const sendButton = document.getElementById("send-button");
+
+    const socket = new WebSocket(
+      `ws://${window.location.host}`
+    );
+
+    socket.onopen = () => {
+      console.log("Connected to server");
+    };
+
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      const li = document.createElement("li");
+      li.textContent = data.message;
+
+      messageContainer.appendChild(li);
+    };
+
+    sendButton.addEventListener("click", () => {
+      const message = messageInput.value.trim();
+
+      if (!message) return;
+
+      socket.send(
+        JSON.stringify({
+          message,
+        })
+      );
+
+      messageInput.value = "";
+    });
+
+    messageInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        sendButton.click();
+      }
+    });
+  </script>
+</body>
+</html>
